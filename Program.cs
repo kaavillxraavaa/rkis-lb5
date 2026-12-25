@@ -1,135 +1,58 @@
 using System;
+using System.Collections.Generic;
+using System.Linq;
+
+class Player
+{
+    public string Nickname;
+    public int Level;
+    public int Points;
+    public string Class;
+
+    public Player(string nickname, int level, int points, string playerClass)
+    {
+        Nickname = nickname;
+        Level = level;
+        Points = points;
+        Class = playerClass;
+    }
+}
 
 class Program
 {
-    static string word;     
-    static char[] hidden;  
-
-    static bool TryGuessLetter(char letter)
-    {
-        bool found = false;
-        for (int i = 0; i < word.Length; i++)
-        {
-            if (word[i] == letter)
-            {
-                hidden[i] = letter;
-                found = true;
-            }
-        }
-        return found;
-    }
-
-    static void DrawGallows(int mistakes)
-    {
-        if (mistakes == 1)
-        {
-            Console.WriteLine(@"
-
-
-
- _______");
-        }
-        else if (mistakes == 2)
-        {
-            Console.WriteLine(@"
-  |
-  |
-  |
-  |
- _|_____");
-        }
-        else if (mistakes == 3)
-        {
-            Console.WriteLine(@"
-  _____
-  |
-  |
-  |
- _|_____");
-        }
-        else if (mistakes == 4)
-        {
-            Console.WriteLine(@"
-  _____
-  |   |
-  |
-  |
- _|_____");
-        }
-        else if (mistakes == 5)
-        {
-            Console.WriteLine(@"
-  _____
-  |   |
-  |   O
-  |
- _|_____");
-        }
-        else if (mistakes == 6)
-        {
-            Console.WriteLine(@"
-  _____
-  |   |
-  |   O
-  |  /|\
- _|_____");
-        }
-        else
-        {
-            Console.WriteLine(@"
-  _____
-  |   |
-  |   O
-  |  /|\
- _|_ / \_");
-        }
-    }
-
     static void Main()
     {
-        string[] words = { "cat", "house", "apple", "keyboard", "programming",
-                           "computer", "window", "river", "sun", "elephant" };
-        Random rnd = new Random();
-        word = words[rnd.Next(words.Length)];
-
-        hidden = new char[word.Length];
-        for (int i = 0; i < hidden.Length; i++)
+        List<Player> players = new List<Player>()
         {
-            hidden[i] = '_';
-        }
+            new Player("Dragon", 25, 5200, "Воин"),
+            new Player("Shadow", 18, 3100, "Маг"),
+            new Player("Wolf", 7, 900, "Лучник"),
+            new Player("Ninja", 30, 7800, "Лучник"),
+            new Player("Storm", 12, 2100, "Маг"),
+            new Player("Hunter", 9, 1500, "Лучник"),
+            new Player("Knight", 22, 4600, "Воин"),
+            new Player("Wizard", 15, 2700, "Маг"),
+            new Player("Tiger", 5, 400, "Воин"),
+            new Player("Phoenix", 28, 6900, "Маг"),
+            new Player("Viking", 11, 1900, "Воин"),
+            new Player("Archer", 20, 3900, "Лучник"),
+            new Player("Ghost", 3, 250, "Маг"),
+            new Player("Titan", 17, 3300, "Воин"),
+            new Player("Falcon", 10, 1700, "Лучник")
+        };
 
-        int mistakes = 0;
+        Console.WriteLine("Игроки выше 10 уровня:");
+        foreach (var p in players.Where(p => p.Level > 10))
+            Console.WriteLine(p.Nickname + " - " + p.Level);
 
-        while (mistakes < 7 && new string(hidden) != word)
-        {
-            Console.WriteLine();
-            Console.WriteLine(new string(hidden));
-            Console.Write("Введите букву: ");
-            string input = Console.ReadLine();
+        Console.WriteLine("\nТоп-3 по очкам:");
+        foreach (var p in players.OrderByDescending(p => p.Points).Take(3))
+            Console.WriteLine(p.Nickname + " - " + p.Points);
 
-            if (input == "")
-            {
-                continue;
-            }
+        Console.WriteLine("\nСредний уровень по классам:");
+        foreach (var g in players.GroupBy(p => p.Class))
+            Console.WriteLine(g.Key + ": " + Math.Round(g.Average(p => p.Level), 1));
 
-            char letter = char.ToLower(input[0]);
-
-            if (!TryGuessLetter(letter))
-            {
-                mistakes++;
-                Console.WriteLine("Такой буквы нет! Ошибок: " + mistakes + " из 7");
-                DrawGallows(mistakes);
-            }
-        }
-
-        Console.WriteLine();
-        if (mistakes == 7)
-        {
-            Console.WriteLine("Вы проиграли! Слово было: " + word);
-        }
-        else
-        {
-            Console.WriteLine("Победа! Слово: " + word);
-        }
+        Console.ReadLine();
     }
-} 
+}
